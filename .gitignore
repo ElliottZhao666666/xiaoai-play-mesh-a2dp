@@ -1,0 +1,30 @@
+# Local user device configuration (contains personal Bluetooth MAC)
+device.conf
+**/device.conf
+
+# Diagnostic logs & Bluetooth packet captures (may contain personal addresses / metadata)
+*.log
+*.pcap
+*.pcapng
+*.etl
+logs/
+reports/
+diagnostics/logs/
+diagnostics/reports/
+capture*.txt
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.bak
+.vscode/
+.idea/
