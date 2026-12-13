@@ -1,4 +1,4 @@
-# xiaoai-play-mesh-a2dp
+<h1 align="center">XiaoAi Mesh & Bluetooth Audio Connector</h1>
 
 <p align="center">
   <a href="./README.md">中文</a> | <b>English</b>
@@ -12,19 +12,19 @@
   <img src="https://img.shields.io/badge/License-MIT-lightgrey?style=flat-square" alt="License: MIT" />
 </p>
 
-A zero-dependency, non-admin Windows utility that programmatically reconnects a **Xiaomi XiaoAi Speaker** operating in **Bluetooth Mesh Gateway mode** as a **Bluetooth A2DP stereo audio sink**, enabling simultaneous Bluetooth Mesh Gateway + PC audio playback without rebooting.
+A zero-dependency, non-admin Windows utility that programmatically reconnects a **Xiaomi XiaoAi Speaker** operating in **Bluetooth Mesh Gateway mode** as an **A2DP Bluetooth stereo music** sink, enabling simultaneous Bluetooth Mesh Gateway + PC audio playback without rebooting.
 
 > [!IMPORTANT]
-> **Supported Scope & Tested Environment**: **Currently verified ONLY on Xiaomi XiaoAi Speaker Play Enhanced Edition (Model L05C) + Windows 11.**  
-> Other XiaoAi speaker models or dual-mode Bluetooth speakers have not been tested yet. Community compatibility reports via [Issues](../../issues) are very welcome!
+> **Supported Scope & Tested Environment**: **Currently verified ONLY on Xiaomi XiaoAi Speaker Play Enhanced Edition (Model L05C, Firmware 1.68.2) + Windows 11.**  
+> Other XiaoAi speaker models, Bluetooth Mesh gateways, or dual-mode Bluetooth audio devices have not been tested yet. Community compatibility reports via [Issues](../../issues) are very welcome!
 
 ---
 
 ## Background
 
-When **Bluetooth Mesh Gateway** mode is enabled in the Mi Home app, the Xiaomi XiaoAi Speaker disconnects active audio links and makes Mesh Gateway and Bluetooth Speaker modes appear mutually exclusive. Clicking "Connect" in Windows 11 Quick Settings or Settings fails immediately ("That didn't work") due to UI/WinRT-layer reachability and empty-name checks.
+When **Bluetooth Mesh Gateway** mode is enabled on the XiaoAi Speaker Play Enhanced Edition in the Mi Home app, the speaker disconnects active audio links and makes Mesh Gateway and Bluetooth Speaker modes appear mutually exclusive. Clicking "Connect" in Windows Quick Settings or Settings fails immediately ("That didn't work") due to UI/WinRT-layer reachability and empty-name checks.
 
-Through Windows stack forensics and HCI/L2CAP packet captures, we found that while the speaker returns an empty BR/EDR `Remote Name` in Mesh Gateway mode, its underlying baseband and `AVDTP (PSM 0x0019)` listener remain open. By invoking Windows' native Core Audio / Kernel Streaming property (`KSPROPSETID_BtAudio` -> `KSPROPERTY_ONESHOT_RECONNECT`), this tool bypasses the Windows UI and host-side SDP discovery, establishing full A2DP SBC stereo audio + AVRCP playback sync in ~1.7–4.4 seconds while keeping the Bluetooth Mesh Gateway online.
+Through Windows stack forensics and HCI/L2CAP packet captures, we found that while the speaker returns an empty BR/EDR `Remote Name` in Mesh Gateway mode, **its underlying baseband and `AVDTP (PSM 0x0019)` listener remain open**. By invoking Windows' native Core Audio / Kernel Streaming property (`KSPROPSETID_BtAudio` -> `KSPROPERTY_ONESHOT_RECONNECT`), this tool bypasses the Windows UI and host-side SDP discovery, establishing full A2DP SBC stereo audio + AVRCP playback sync in ~1.7–4.4 seconds while keeping the Bluetooth Mesh Gateway online.
 
 > For the full technical deep-dive and Wireshark packet analysis, see the blog post: https://www.ybjun.com/posts/***
 
@@ -35,7 +35,7 @@ Through Windows stack forensics and HCI/L2CAP packet captures, we found that whi
 ```text
 xiaoai-play-mesh-a2dp/
 ├── xiaoai-connect.cmd            # [Core] Single-file zero-dependency daily reconnect script (no Python, no Admin)
-├── diagnostics/                  # [Advanced] Sanitized diagnostics & automated BTVS/Wireshark capture suite
+├── diagnostics/                  # [Advanced] Protocol diagnostics & automated BTVS/Wireshark capture suite
 │   ├── run_diagnostics.cmd       #   Double-click launcher for diagnostics
 │   ├── bt_a2dp_diagnostics.py    #   Stdlib-only Python diagnostic & automated capture runner
 │   ├── setup_env.cmd             #   Dependency checker & winget installer helper (Python / Wireshark / BTP guide)
@@ -51,8 +51,8 @@ xiaoai-play-mesh-a2dp/
 ## Quick Start
 
 ### Prerequisites (One-Time Setup)
-1. Temporarily switch your XiaoAi speaker to normal Bluetooth audio mode in the Mi Home app, pair it with your Windows PC, and verify normal audio playback (this persists the Bluetooth Link Key and cached `0000110B` A2DP service in Windows).
-2. Re-enable **Bluetooth Mesh Gateway** mode in the Mi Home app.
+1. In the **XiaoAi Speaker (小米音箱) app**, temporarily disable the speaker's Bluetooth Mesh Gateway, turn on normal Bluetooth mode, pair the speaker with your Windows PC, and verify normal audio playback (this persists the Bluetooth Link Key and cached `0000110B` A2DP service in Windows). Make sure your PC has saved the speaker connection and that your PC also appears under "Paired Devices" in the XiaoAi Speaker app.
+2. Re-enable **Bluetooth Mesh Gateway** mode in the XiaoAi Speaker app.
 
 ### Daily Usage (`xiaoai-connect.cmd`)
 `xiaoai-connect.cmd` is a self-contained single file (Batch + inline PowerShell/C# calling native Windows Core Audio COM & Win32 APIs). It requires **no Python, no third-party libraries, and no administrator privileges**, writes **no log files**, and exits immediately without `pause`.
@@ -87,12 +87,14 @@ For users who want to inspect protocol handshakes, test other speaker models, or
 1. Run `diagnostics\setup_env.cmd` to check dependencies and optionally install Python 3 & Wireshark via `winget` (plus download instructions for Microsoft BTP `btvs.exe`).
 2. Run `diagnostics\run_diagnostics.cmd` to test Route B / Route A with automated `btvs.exe -Mode Wireshark -Remote on` + `tshark.exe` capture and automatic offline signaling export (`!(bthci_evt.code == 0x13) and !(bthci_evt.code == 0x11)`). Capture-free mode (`[4]`) works without Wireshark, BTP, or admin privileges.
 
+See [diagnostics/README.md](./diagnostics/README.md) for details.
+
 ---
 
 ## Caveats & Disclaimer
 
-1. **2.4 GHz Single-Antenna TDM**: Running Bluetooth Mesh scanning/relaying concurrently with A2DP audio over a single 2.4 GHz radio uses time-division multiplexing; heavy Mesh activity or RF congestion may occasionally cause brief audio jitter or slight latency in Mi Home sub-device updates.
-2. **Firmware Changes**: This behavior relies on the speaker firmware leaving its BR/EDR AVDTP listener active while in Mesh Gateway mode. Future official OTA firmware updates could change this behavior.
+1. **2.4 GHz Single-Antenna TDM**: The XiaoAi Speaker Play Enhanced Edition has modest hardware performance and shares a single 2.4 GHz radio via time-division multiplexing for Bluetooth Mesh scanning/relaying and A2DP audio streaming. As a result, **when many Mesh sub-devices are connected, event reporting is heavy, or 2.4 GHz interference is strong, audio jitter, stuttering, or delayed Mi Home Bluetooth sub-device status updates may occur**.
+2. **Firmware Changes**: This behavior relies on the speaker's current firmware (1.68.2) leaving its BR/EDR AVDTP listener active while in Mesh Gateway mode. Future official OTA firmware updates could change this behavior and break this method.
 3. **Disclaimer**: This project exclusively uses documented Windows Core Audio and WDK Kernel Streaming interfaces without modifying system registry keys, Link Keys, or speaker firmware. Provided as-is for educational and Bluetooth protocol research purposes.
 
 ---

@@ -1,4 +1,4 @@
-# xiaoai-play-mesh-a2dp
+<h1 align="center">小爱音箱 Mesh 蓝牙双模快连</h1>
 
 <p align="center">
   <b>中文</b> | <a href="./README_EN.md">English</a>
@@ -12,19 +12,19 @@
   <img src="https://img.shields.io/badge/License-MIT-lightgrey?style=flat-square" alt="License: MIT" />
 </p>
 
-无需重启电脑、无需管理员权限、无需安装任何第三方运行库，在 Windows 上一键拉起处于 **蓝牙 Mesh 网关模式** 的小米小爱音箱的 **A2DP 立体声音频连接**，实现「蓝牙 Mesh 网关 + 电脑蓝牙音箱」双模并发。
+无需重启电脑、无需管理员权限、无需安装任何第三方运行库，在 Windows 上一键拉起处于 **蓝牙 Mesh 网关模式** 的小米小爱音箱的 **A2DP 蓝牙立体声音乐连接**，实现「蓝牙 Mesh 网关 + 电脑蓝牙音箱」双模并发。
 
 > [!IMPORTANT]
-> **支持范围与测试边界**：**目前仅在小米小爱音箱 Play 增强版（型号 L05C）+ Windows 11 环境下测试成功。**  
+> **支持范围与测试边界**：**目前仅在小米小爱音箱 Play 增强版（型号 L05C，固件 1.68.2）+ Windows 11 环境下测试成功。**  
 > 其他型号小爱音箱、蓝牙 Mesh 网关或双模蓝牙音频设备尚未验证，欢迎社区通过 [Issues](../../issues) 反馈你的设备型号与适配结果！
 
 ---
 
 ## 背景与痛点
 
-在米家 App 中开启小爱音箱的 **蓝牙 Mesh 网关** 功能后，音箱会主动断开并隐藏正常的蓝牙音频连接，使「蓝牙 Mesh 网关」与「蓝牙音箱」表现为互斥状态。此时在 Windows 11 快捷设置或系统设置中点击连接，系统 UI 会因高层蓝牙设备失名与可达性校验直接拦截报错（“此项不起作用”）。
+在米家 App 中开启小爱音箱 Play 增强版的 **蓝牙 Mesh 网关** 功能后，音箱会主动断开并隐藏正常的蓝牙音频连接，使「蓝牙 Mesh 网关」与「蓝牙音箱」表现为互斥状态。此时在 Windows 快捷设置或系统设置中点击连接，系统 UI 会因高层蓝牙设备失名与可达性校验直接拦截报错（“此项不起作用”）。
 
-通过协议栈取证与射频抓包发现：音箱在 Mesh 网关模式下虽将 BR/EDR `Remote Name` 置空，但底层基带与 `AVDTP (PSM 0x0019)` 监听并未彻底关闭。本项目直接调用 Windows 原生 Core Audio / Kernel Streaming 接口（`KSPROPSETID_BtAudio` -> `KSPROPERTY_ONESHOT_RECONNECT`），绕过 UI 拦截与主机侧 SDP 查询，约 1.7–4.4 秒即可拉起完整的 A2DP SBC 立体声音频与 AVRCP 播放控制，同时保持米家蓝牙 Mesh 网关在线。
+通过协议栈取证与射频抓包发现：音箱在 Mesh 网关模式下虽将 BR/EDR `Remote Name` 置空，**但底层基带与 `AVDTP (PSM 0x0019)` 监听并未彻底关闭**。本项目直接调用 Windows 原生 Core Audio / Kernel Streaming 接口（`KSPROPSETID_BtAudio` -> `KSPROPERTY_ONESHOT_RECONNECT`），绕过 UI 拦截与主机侧 SDP 查询，约 1.7–4.4 秒即可拉起完整的 A2DP SBC 立体声音频与 AVRCP 播放控制，同时保持米家蓝牙 Mesh 网关在线。
 
 > 详细底层原理解析、系统日志追踪与 Wireshark 抓包实录见博客文章：https://www.ybjun.com/posts/***
 
@@ -35,7 +35,7 @@
 ```text
 xiaoai-play-mesh-a2dp/
 ├── xiaoai-connect.cmd            # 【核心】单文件零依赖日常一键强连脚本（免 Python、免管理员、双击即用）
-├── diagnostics/                  # 【进阶】去敏版协议诊断与全自动 BTVS/Wireshark 抓包验证套件
+├── diagnostics/                  # 【进阶】协议诊断与全自动 BTVS/Wireshark 抓包验证套件
 │   ├── run_diagnostics.cmd       #   诊断套件双击入口
 │   ├── bt_a2dp_diagnostics.py    #   纯 Python 标准库双路线诊断与自动化抓包主程序
 │   ├── setup_env.cmd             #   环境检查与 winget 一键补齐依赖助手（Python / Wireshark / BTP 指引）
@@ -51,8 +51,8 @@ xiaoai-play-mesh-a2dp/
 ## 快速上手（日常一键连接）
 
 ### 前置条件（仅首次需要）
-1. 在米家 App 中临时关闭小爱音箱的蓝牙 Mesh 网关（或切回正常蓝牙音箱模式），让电脑与音箱完成一次常规蓝牙配对并正常出声（使 Windows 持久化保存 Link Key 与 `0000110B` A2DP 服务缓存）。
-2. 在米家 App 中重新开启音箱的 **蓝牙 Mesh 网关** 模式。
+1. 在小米音箱 App 中临时关闭小爱音箱的蓝牙 Mesh 网关，打开正常蓝牙模式，让电脑与音箱完成一次常规蓝牙音频配对并正常出声（使 Windows 持久化保存 Link Key 与 `0000110B` A2DP 服务缓存）。确保电脑已经保存小爱音箱连接，小爱音箱 App 中“已配对的设备”也出现电脑。
+2. 在小米音箱 App 中重新开启音箱的 **蓝牙 Mesh 网关** 模式。
 
 ### 日常使用 `xiaoai-connect.cmd`
 本脚本为单文件自包含实现（Batch + 内联 PowerShell/C# 调用 Windows 原生 COM/Win32 API），**无需安装 Python 或任何第三方组件，普通用户权限即可运行，不写日志，执行结束自动退出（不 `pause`）**。
@@ -66,13 +66,13 @@ xiaoai-play-mesh-a2dp/
    ```cmd
    :: 直接指定目标 MAC（优先级最高）
    xiaoai-connect.cmd AA:BB:CC:DD:EE:FF
-
+   
    :: 仅列出本机所有已配对的蓝牙 A2DP 音频端点（纯只读）
    xiaoai-connect.cmd --list
-
+   
    :: 仅测试设备发现与当前状态检查，不触发连接（纯只读）
    xiaoai-connect.cmd --dry-run
-
+   
    :: 主动断开当前蓝牙音频连接 (KSPROPERTY_ONESHOT_DISCONNECT)
    xiaoai-connect.cmd --disconnect
    ```
@@ -95,8 +95,8 @@ xiaoai-play-mesh-a2dp/
 
 ## 注意事项与免责声明
 
-1. **2.4GHz 单天线时分复用（TDM）影响**：小爱音箱 Play 增强版在同时承载蓝牙 Mesh 扫描/转发与 A2DP 音频流时，射频芯片需进行分时复用；在 Mesh 子设备事件极密集或 2.4GHz 干扰较强的环境下，可能偶发轻微音频抖动或米家蓝牙子设备状态上报延迟。
-2. **固件变更风险**：本机制依赖音箱当前固件在 Mesh 网关模式下未关闭底层 BR/EDR AVDTP 监听的行为；未来官方 OTA 固件更新可能调整该行为导致方法失效。
+1. **2.4GHz 单天线时分复用（TDM）影响**：小爱音箱 Play 增强版性能较弱，在同时承载蓝牙 Mesh 扫描/转发与 A2DP 音频流时，射频芯片需进行分时复用，所以**在 Mesh 子设备连接过多、事件上报密集时或在 2.4GHz 干扰较强的环境下，可能出现音频抖动、卡顿或米家蓝牙子设备状态上报延迟**。
+2. **固件变更风险**：本机制依赖音箱当前固件 (1.68.2) 在 Mesh 网关模式下未关闭底层 BR/EDR AVDTP 监听的行为；未来官方 OTA 固件更新可能调整该行为导致方法失效。
 3. **免责声明**：本项目仅调用 Windows 公开 Core Audio 与 WDK Kernel Streaming 接口，不修改系统注册表、不破坏配对密钥、不逆向破解音箱固件；仅供个人学习、研究与蓝牙协议栈探索使用，由此产生的任何设备兼容性问题或使用风险由使用者自行承担。
 
 ---
